@@ -48,7 +48,6 @@ public:
 
 private:
     std::atomic<std::int64_t> value_;
-    // alignas on the class takes care of head padding.
     char pad_[kCacheLine - sizeof(std::atomic<std::int64_t>)];
 };
 
@@ -68,7 +67,6 @@ inline void cpu_relax() noexcept {
 
 using SequenceGroup = std::span<const Sequence* const>;
 
-// Returns the minimum sequence in a group, or the fallback if the group is empty.
 inline std::int64_t min_sequence(SequenceGroup g, std::int64_t fallback) noexcept {
     std::int64_t m = g.empty() ? fallback : std::numeric_limits<std::int64_t>::max();
     for (const Sequence* s : g) {

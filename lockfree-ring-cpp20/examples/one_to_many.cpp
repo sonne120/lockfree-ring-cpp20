@@ -8,7 +8,7 @@
 using namespace ring;
 using namespace ring::disruptor;
 
-// The "Entry": created once per slot, overwritten by the producer.
+// The "Entry"
 struct PayoffEvent {
     int    path_id = 0;
     double payoff  = 0.0;
@@ -16,7 +16,7 @@ struct PayoffEvent {
 
 constexpr int kEvents = 1'000'000;
 
-// Publish kEvents events, then wait until `slowest` has seen the last one.
+// Publish kEvents events
 template <class Ring>
 void produce(Ring& rb) {
     for (int i = 0; i < kEvents; ++i) {
@@ -30,7 +30,7 @@ inline void wait_until_seen(const Sequence& s, std::int64_t last) {
     while (s.get_acquire() < last) std::this_thread::yield();
 }
 
-// Demonstrates one producer feeding three independent subscribers.
+
 void one_to_many() {
     RingBuffer<PayoffEvent> rb(1024);
 

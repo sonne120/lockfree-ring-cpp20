@@ -11,7 +11,6 @@
 
 namespace ring::disruptor {
 
-// Concept for wait strategies: must provide wait_for() and signal_all() methods.
 template <typename W>
 concept WaitStrategy = requires(W w, std::int64_t seq, const Sequence& cursor,
                                 SequenceGroup deps, const std::atomic<bool>& alerted) {

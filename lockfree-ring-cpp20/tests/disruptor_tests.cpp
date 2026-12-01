@@ -6,7 +6,7 @@ using namespace ring;
 using namespace ring::disruptor;
 
 struct PathEntry {
-    std::vector<double> path;  // pre-allocated by the factory, reused forever
+    std::vector<double> path;  // pre-allocated
     double payoff = 0.0;
 };
 

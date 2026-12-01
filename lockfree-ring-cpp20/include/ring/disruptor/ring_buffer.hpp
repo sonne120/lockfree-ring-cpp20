@@ -22,7 +22,7 @@ template <typename E,
           WaitStrategy  Wait  = YieldingWaitStrategy>
 class RingBuffer {
 public:
-    // EntryFactory: every slot is built once, up front, and then only mutated.
+    // EntryFactory
     template <std::invocable Factory>
         requires std::convertible_to<std::invoke_result_t<Factory>, E>
     RingBuffer(std::size_t capacity, Factory&& factory) : mask_(capacity - 1) {
@@ -37,12 +37,12 @@ public:
     RingBuffer(const RingBuffer&)            = delete;
     RingBuffer& operator=(const RingBuffer&) = delete;
 
-    // Call once, before the producer starts, with the LAST consumers of the graph.
+    // Call once, before the producer starts
     void set_gating_sequences(std::vector<const Sequence*> last_consumers) {
         gating_ = std::move(last_consumers);
     }
 
-    // --- ProducerBarrier side: claim -> fill in place -> publish.
+    // ProducerBarrier side
     std::int64_t claim() noexcept { return claim_.claim(capacity(), gating_, cursor_); }
     void publish(std::int64_t seq) {
         claim_.publish(cursor_, seq);
@@ -52,7 +52,7 @@ public:
     E&       operator[](std::int64_t seq)       noexcept { return entries_[static_cast<std::size_t>(seq) & mask_]; }
     const E& operator[](std::int64_t seq) const noexcept { return entries_[static_cast<std::size_t>(seq) & mask_]; }
 
-    // --- ConsumerBarrier side.
+    // ConsumerBarrier side.
     ConsumerBarrier<E, Claim, Wait> new_barrier(std::vector<const Sequence*> depends_on = {}) {
         return ConsumerBarrier<E, Claim, Wait>(*this, std::move(depends_on));
     }
@@ -71,7 +71,6 @@ private:
     Wait                         wait_;
 };
 
-// ------------------------------------------------------------- ConsumerBarrier
 
 template <typename E, ClaimStrategy Claim, WaitStrategy Wait>
 class ConsumerBarrier {
@@ -96,4 +95,4 @@ private:
     std::atomic<bool>            alerted_{false};
 };
 
-}  // namespace ring::disruptor
+}  

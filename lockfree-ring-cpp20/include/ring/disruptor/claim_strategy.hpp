@@ -1,5 +1,4 @@
 #pragma once
-// ClaimStrategy: how a producer claims and publishes a sequence (single / multi producer).
 
 #include "../sequence.hpp"
 
@@ -9,7 +8,6 @@
 
 namespace ring::disruptor {
 
-// Concept for claim strategies: must provide claim() and publish() methods.
 template <typename C>
 concept ClaimStrategy = requires(C c, std::int64_t s, std::size_t cap,
                                  SequenceGroup gating, Sequence& cursor) {
@@ -17,7 +15,6 @@ concept ClaimStrategy = requires(C c, std::int64_t s, std::size_t cap,
     { c.publish(cursor, s) };
 };
 
-// One producer thread: plain integers, no CAS, cached gating sequence.
 class SingleThreadedClaimStrategy {
 public:
     std::int64_t claim(std::size_t capacity, SequenceGroup gating, const Sequence&) noexcept {
@@ -37,7 +34,6 @@ private:
     std::int64_t cached_gate_ = Sequence::kInitial;
 };
 
-// Many producers: CAS on a claim sequence, then publish strictly in order.
 class MultiThreadedClaimStrategy {
 public:
     std::int64_t claim(std::size_t capacity, SequenceGroup gating, const Sequence&) noexcept {

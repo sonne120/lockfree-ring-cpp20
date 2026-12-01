@@ -4,7 +4,7 @@
 #include <new>
 
 namespace ring {
-// Cache line size for padding 
+    
 inline constexpr std::size_t kCacheLine = 128;
 
 template <typename T>
